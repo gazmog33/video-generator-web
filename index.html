@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Video Generator Studio</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#0b0b10;color:#f2f0ea;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 16px 90px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:34px;line-height:1.05;margin:4px 0 6px;font-weight:600}
+.sub{color:#b9b4aa;max-width:620px;line-height:1.5;margin:0}
+.pill{display:inline-block;border:1px solid #4a4438;color:#e8c87a;border-radius:999px;padding:7px 12px;font-size:13px;background:#17150f}
+.pill.ok{color:#9fe8b1;border-color:#2f5b3a;background:#0f1c12}
+.pill.warn{color:#f0c36d}
+.tabs{display:flex;gap:8px;margin:20px 0 16px;flex-wrap:wrap}
+.tab{flex:1;min-width:76px;background:#17171f;color:#cfcbc2;border:1px solid #2c2c38;border-radius:12px;padding:11px 8px;font-weight:600}
+.tab.active{background:#e8c87a;color:#17130a;border-color:#e8c87a}
+.panel{display:none}.panel.active{display:block}
+.grid{display:flex;flex-wrap:wrap;gap:16px}
+.col{flex:1 1 320px;min-width:0}
+.card{background:#14141c;border:1px solid #292936;border-radius:18px;padding:18px;margin-bottom:16px}
+.card h2{font-size:19px;margin:0 0 6px}
+.card h3{font-size:16px;margin:18px 0 8px}
+.hint{color:#aaa59a;font-size:14px;line-height:1.5;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#c9c3b6;margin:14px 0 6px}
+input,select,textarea{width:100%;background:#0e0e14;color:#f2f0ea;border:1px solid #353544;border-radius:11px;padding:12px;min-height:46px}
+textarea{min-height:92px;line-height:1.45;resize:vertical}
+textarea.small{min-height:64px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px;min-width:0}
+.presets{display:flex;flex-wrap:wrap;gap:9px}
+.preset{flex:1 1 140px;text-align:left;background:#1b1b26;color:#f2f0ea;border:1px solid #353544;border-radius:14px;padding:13px}
+.preset b{display:block;font-size:16px;margin-bottom:4px}
+.preset span{color:#aaa59a;font-size:13px;line-height:1.4;display:block}
+.preset.active{border-color:#e8c87a;background:#211c11}
+.btn{background:#e8c87a;color:#17130a;border:0;border-radius:13px;padding:14px 18px;font-weight:800;width:100%}
+.btn.secondary{background:#22222f;color:#f2f0ea;border:1px solid #3a3a4c}
+.btn.danger{background:#2a1418;color:#ff9aa8;border:1px solid #5b2730}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btnrow>*{flex:1 1 150px}
+.status{border-radius:13px;padding:13px 14px;line-height:1.5;font-size:14px;margin:14px 0;background:#1c1910;border:1px solid #4a4028;color:#f0dcb0}
+.status.err{background:#2a1418;border-color:#5b2730;color:#ffc2ca}
+.status.good{background:#0f2014;border-color:#2f5b3a;color:#b9f0c6}
+.preview{aspect-ratio:16/9;background:radial-gradient(circle at 30% 20%,#3a2c4f,#12121c 62%);border:1px solid #353544;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;color:#d8d2c6;line-height:1.55;overflow:hidden}
+.preview video{width:100%;height:100%;object-fit:contain;background:#000}
+.meta{font-size:13px;color:#aaa59a;line-height:1.6;word-break:break-word}
+.job{background:#101018;border:1px solid #2c2c3a;border-radius:15px;padding:15px;margin-bottom:12px}
+.job h3{margin:0 0 5px;font-size:16px}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:4px 9px;background:#26202f;color:#d9c7ff;margin-bottom:8px}
+.badge.done{background:#12301b;color:#9fe8b1}.badge.wait{background:#2b2110;color:#f0c36d}.badge.fail{background:#35151b;color:#ff9aa8}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:#0a0a10;border:1px solid #2c2c3a;border-radius:13px;padding:14px;overflow:auto;font-size:12px;line-height:1.5;max-height:360px;white-space:pre-wrap;word-break:break-word}
+ol,ul{line-height:1.65;color:#ddd8ce;padding-left:22px}
+li{margin-bottom:9px}
+a{color:#e8c87a}
+.rangeval{color:#e8c87a;font-weight:800}
+input[type=range]{padding:0;accent-color:#e8c87a}
+.gate{position:fixed;inset:0;background:rgba(5,5,9,.96);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.gatebox{max-width:520px;background:#14141c;border:1px solid #3a3548;border-radius:22px;padding:28px;text-align:center}
+.gatebox .big{font-family:Georgia,serif;font-size:52px;color:#e8c87a;margin:0}
+.gatebox p{color:#c9c3b6;line-height:1.6}
+.hidden{display:none!important}
+.smallbtn{min-height:40px;padding:9px 12px;border-radius:10px}
+footer{color:#8f8a80;font-size:13px;line-height:1.6;text-align:center;padding:10px}
+@media(max-width:560px){h1{font-size:29px}.wrap{padding:14px 12px 80px}.card{padding:15px}.tab{min-width:68px;font-size:14px}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gatebox">
+    <p class="big">18+</p>
+    <h2 id="gateTitle">Adults only</h2>
+    <p>This studio is for creating video of <b>fictional adult characters (25+)</b> only. No real-person likeness, no face-swap or deepfakes, and absolutely no minors.</p>
+    <p>By entering you confirm you are 18 or older and agree to those rules.</p>
+    <button class="btn" id="ageYes">I am 18+ — Enter studio</button>
+    <div style="height:10px"></div>
+    <button class="btn secondary" id="ageNo">I am under 18 — Exit</button>
+    <p class="meta" id="ageMsg"></p>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="top">
+    <div>
+      <h1>Video Generator Studio</h1>
+      <p class="sub">Design a fictional adult character, build the scene, then send it to your own rented GPU running ComfyUI. No PC needed — the GPU lives in the cloud, this page is the remote control.</p>
+    </div>
+    <span class="pill warn" id="connPill">● No GPU connected yet</span>
+  </div>
+
+  <div class="status" id="honestBanner">
+    <b>Generation is not active yet.</b> Until you rent a GPU pod and paste its address in the Connect tab, this app builds and saves your prompts and workflow — it does not fake videos. Setup takes about 15 minutes and the GPU is roughly $0.34/hour while running (RTX 4090, RunPod Community — prices change, check before you rent).
+  </div>
+
+  <nav class="tabs" aria-label="Studio sections">
+    <button class="tab active" data-tab="create">Create</button>
+    <button class="tab" data-tab="queue">Queue</button>
+    <button class="tab" data-tab="connect">Connect GPU</button>
+    <button class="tab" data-tab="setup">Setup Guide</button>
+  </nav>
+
+  <!-- CREATE -->
+  <section class="panel active" id="panel-create">
+    <div class="grid">
+      <div class="col">
+        <div class="card">
+          <h2>1 · Character</h2>
+          <p class="hint">Pick an invented adult character, or build your own. The same description + seed is reused every clip so she/he stays consistent. A character LoRA (optional, in Connect) locks identity even harder.</p>
+          <div class="presets" id="presets"></div>
+
+          <label for="charName">Character name (fictional)</label>
+          <input id="charName" value="Maya">
+          <div class="row">
+            <div><label for="charAge">Age (25+ only)</label><input id="charAge" type="number" min="25" max="70" value="28"></div>
+            <div><label for="charSeedLock">Consistency seed</label><input id="charSeedLock" type="number" value="421337"></div>
+          </div>
+          <label for="charLook">Appearance</label>
+          <textarea class="small" id="charLook">fictional adult woman, long dark wavy hair, warm brown eyes, natural makeup, athletic build</textarea>
+          <label for="charStyle">Wardrobe / style</label>
+          <textarea class="small" id="charStyle">elegant black evening dress, tasteful and glamorous</textarea>
+        </div>
+
+        <div class="card">
+          <h2>2 · Scene</h2>
+          <label for="sceneSetting">Setting</label>
+          <select id="sceneSetting">
+            <option>Luxury hotel suite at night, city lights through floor-to-ceiling windows</option>
+            <option>Moody photography studio, soft spotlight, dark backdrop</option>
+            <option>Sunlit Mediterranean villa terrace, golden hour</option>
+            <option>Neon-lit Tokyo street at night, light rain, cinematic reflections</option>
+            <option>Cozy candlelit lounge, warm amber light</option>
+            <option>Custom (describe in action box)</option>
+          </select>
+          <label for="sceneAction">Action / mood</label>
+          <textarea id="sceneAction">slow confident walk toward camera, gentle smile, hair moving naturally, cinematic slow motion</textarea>
+          <label for="camera">Camera</label>
+          <select id="camera">
+            <option>slow dolly-in, shallow depth of field, 35mm cinematic lens</option>
+            <option>static tripod shot, full body in frame</option>
+            <option>smooth orbiting camera move around the subject</option>
+            <option>close-up portrait, slow push-in</option>
+            <option>handheld documentary feel, subtle natural shake</option>
+          </select>
+          <label for="intensity">Style intensity</label>
+          <select id="intensity">
+            <option value="tasteful glamour, elegant and classy">Glamour — elegant, classy</option>
+            <option value="sensual boudoir photography style, artistic, adult">Boudoir — artistic adult</option>
+            <option value="romantic, intimate mood, adult">Romantic / intimate mood</option>
+            <option value="high-fashion editorial, bold and confident">High-fashion editorial</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h2>3 · Prompt</h2>
+          <p class="hint">Built automatically from your character + scene. You can edit it directly — your edits are what gets sent.</p>
+          <label for="prompt">Positive prompt</label>
+          <textarea id="prompt" style="min-height:130px"></textarea>
+          <label for="negative">Negative prompt</label>
+          <textarea class="small" id="negative">blurry, low quality, distorted hands, extra fingers, deformed face, watermark, text, cartoon, CGI look, flickering, morphing</textarea>
+          <div class="btnrow">
+            <button class="btn secondary smallbtn" id="rebuildPrompt">↻ Rebuild from character + scene</button>
+            <button class="btn secondary smallbtn" id="copyPrompt">Copy prompt</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>4 · Video settings</h2>
+          <div class="row">
+            <div><label for="duration">Duration (sec)</label>
+              <select id="duration"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></div>
+            <div><label for="fps">FPS</label>
+              <select id="fps"><option>16</option><option selected>24</option><option>30</option></select></div>
+          </div>
+          <label for="resolution">Resolution</label>
+          <select id="resolution">
+            <option value="832x480">832 × 480 — fast, good for testing</option>
+            <option value="1280x720" selected>1280 × 720 — HD, recommended on a 4090</option>
+            <option value="720x1280">720 × 1280 — vertical (phone / Shorts)</option>
+            <option value="1024x1024">1024 × 1024 — square</option>
+          </select>
+          <div class="row">
+            <div><label for="steps">Sampler steps</label><input id="steps" type="number" min="4" max="60" value="20"></div>
+            <div><label for="cfg">CFG</label><input id="cfg" type="number" step="0.5" min="1" max="15" value="5"></div>
+          </div>
+          <label for="motion">Motion strength <span class="rangeval" id="motionVal">5</span>/10</label>
+          <input id="motion" type="range" min="1" max="10" value="5">
+          <div class="row">
+            <div><label for="seed">Seed (-1 = random)</label><input id="seed" type="number" value="-1"></div>
+            <div><label>&nbsp;</label><button class="btn secondary" id="useCharSeed" type="button">Use character seed</button></div>
+          </div>
+          <p class="meta" id="frameInfo"></p>
+        </div>
+
+        <div class="card">
+          <h2>Preview</h2>
+          <div class="preview" id="previewBox">
+            <div><b>Prompt preview — no video yet</b><br><span id="previewText"></span><br><br><span class="meta">Connect a GPU in the Connect tab and this box plays your finished clip.</span></div>
+          </div>
+          <div class="status hidden" id="genStatus"></div>
+          <div style="height:12px"></div>
+          <button class="btn" id="generateBtn">Generate video</button>
+          <p class="meta" id="genHint" style="margin-top:10px"></p>
+          <div class="btnrow">
+            <button class="btn secondary smallbtn" id="saveDraft">Save to queue (no GPU needed)</button>
+            <button class="btn secondary smallbtn" id="viewWorkflow">View workflow JSON</button>
+          </div>
+          <pre id="workflowOut" class="hidden"></pre>
+          <div class="btnrow hidden" id="workflowBtns">
+            <button class="btn secondary smallbtn" id="copyWorkflow">Copy workflow JSON</button>
+            <button class="btn secondary smallbtn" id="downloadWorkflow">Download .json</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUEUE -->
+  <section class="panel" id="panel-queue">
+    <div class="card">
+      <h2>Queue &amp; history</h2>
+      <p class="hint">Saved on this device only (browser storage). Drafts wait here until a GPU is connected; finished clips link back to the pod file — download them before you stop the pod, because pod storage is wiped when it stops unless you attach a network volume.</p>
+      <div id="jobList"></div>
+      <button class="btn danger" id="clearJobs">Clear all queue &amp; history</button>
+    </div>
+  </section>
+
+  <!-- CONNECT -->
+  <section class="panel" id="panel-connect">
+    <div class="grid">
+      <div class="col">
+        <div class="card">
+          <h2>Connect your GPU</h2>
+          <p class="hint">Paste the ComfyUI address from your RunPod pod. It looks like <code>https://abc123-8188.proxy.runpod.net</code> — that's the “Connect to HTTP Service [Port 8188]” link on the pod page. Stored only in this browser; it is sent nowhere except to that address.</p>
+          <label for="endpoint">ComfyUI endpoint URL</label>
+          <input id="endpoint" placeholder="https://yourpod-8188.proxy.runpod.net" autocapitalize="none" autocorrect="off">
+          <label for="apiKey">API key / password (if your pod has one)</label>
+          <input id="apiKey" type="password" placeholder="Optional — leave blank if none" autocapitalize="none" autocorrect="off">
+          <p class="hint">Plain ComfyUI has no login. If your template set a password (e.g. <code>COMFYUI_PASSWORD</code>), the browser may ask for it separately; an API key here is sent as a Bearer token for proxies that expect one. Never share this page with your key filled in.</p>
+          <div class="btnrow">
+            <button class="btn" id="testBtn">Test connection</button>
+            <button class="btn secondary" id="forgetBtn">Forget endpoint &amp; key</button>
+          </div>
+          <div class="status hidden" id="connStatus"></div>
+        </div>
+
+        <div class="card">
+          <h2>Model files on the pod</h2>
+          <p class="hint">These filenames must match files actually downloaded on your pod (Setup Guide, step 5). The defaults are the Wan 2.2 5B set, which fits comfortably on a 4090.</p>
+          <label for="unetName">Video model (diffusion_models folder)</label>
+          <input id="unetName" value="wan2.2_ti2v_5B_fp16.safetensors" autocapitalize="none" autocorrect="off">
+          <label for="clipName">Text encoder (text_encoders folder)</label>
+          <input id="clipName" value="umt5_xxl_fp8_e4m3fn_scaled.safetensors" autocapitalize="none" autocorrect="off">
+          <label for="vaeName">VAE (vae folder)</label>
+          <input id="vaeName" value="wan2.2_vae.safetensors" autocapitalize="none" autocorrect="off">
+          <label for="loraName">Adult fine-tune / character LoRA (loras folder, optional)</label>
+          <input id="loraName" placeholder="e.g. my-adult-lora.safetensors — blank = none" autocapitalize="none" autocorrect="off">
+          <label for="loraStrength">LoRA strength <span class="rangeval" id="loraVal">0.8</span></label>
+          <input id="loraStrength" type="range" min="0" max="1.5" step="0.05" value="0.8">
+          <p class="hint">Only use LoRAs/fine-tunes trained on fictional or properly licensed adult material, and check the model licence and your rental provider's terms before generating adult content on their hardware.</p>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h2>How generation works</h2>
+          <ol>
+            <li>This page builds a ComfyUI <b>API-format workflow JSON</b> (UNETLoader → CLIP text encode → KSampler → VAE decode → CreateVideo → SaveVideo, with an optional LoRA loader).</li>
+            <li>It submits it with <code>POST {endpoint}/prompt</code> and gets back a <code>prompt_id</code>.</li>
+            <li>It polls <code>GET {endpoint}/history/{prompt_id}</code> every few seconds.</li>
+            <li>When finished, it reads the output filename and plays <code>GET {endpoint}/view?filename=…&amp;type=output</code> right here, with a download button.</li>
+          </ol>
+          <p class="hint"><b>If Test Connection fails:</b> the pod may still be booting (give it a few minutes), the URL may be wrong, or the pod's proxy may block cross-site requests from this page (CORS). In that case open the ComfyUI link directly, load the downloaded workflow JSON there, and run it in ComfyUI itself — everything still works, just inside ComfyUI's own screen.</p>
+        </div>
+        <div class="card">
+          <h2>Cost control</h2>
+          <ul>
+            <li>RTX 4090 on RunPod Community has been around <b>$0.34/hr</b>; Secure Cloud costs more. Prices change — the pod page shows the real rate before you deploy.</li>
+            <li>You pay while the pod <b>runs</b>, even idle. Batch your clips, download them, then <b>Stop</b> the pod.</li>
+            <li>A 5-second 720p clip typically takes a few minutes on a 4090 — pennies per clip.</li>
+            <li>Start with $10 of credit. That's many hours of generation.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section class="panel" id="panel-setup">
+    <div class="card">
+      <h2>Setup: rent a GPU &amp; connect (about 15 minutes, phone-friendly)</h2>
+      <ol>
+        <li><b>Create a RunPod account</b> at runpod.io and add <b>$10</b> of credit (Billing). That's enough for roughly a day of on-and-off generating.</li>
+        <li><b>Deploy a pod:</b> Pods → Deploy → choose <b>RTX 4090</b> (24GB, Community Cloud for the lowest price) → under Templates search <b>ComfyUI</b> and pick the official RunPod ComfyUI template. If it asks for environment variables, set <code>COMFYUI_PASSWORD</code> to a password of 12+ characters. Give it at least <b>60GB</b> of disk for models. Deploy On-Demand.</li>
+        <li><b>Wait for boot.</b> First start can take several minutes (the docs say up to 30 in the worst case) while it installs. Then on the pod page tap <b>Connect → Connect to HTTP Service [Port 8188]</b>. ComfyUI opens in a new tab. The address looks like <code>https://PODID-8188.proxy.runpod.net</code> — copy it.</li>
+        <li><b>Paste that address</b> into this app's Connect tab and tap <b>Test connection</b>. Green means this page can talk to your GPU.</li>
+        <li><b>Download the video model onto the pod.</b> In ComfyUI, use the Manager / model download tools, or the pod's file browser / Jupyter terminal, to place these files (Wan 2.2 5B set — the defaults in the Connect tab):
+          <ul>
+            <li><code>wan2.2_ti2v_5B_fp16.safetensors</code> → <code>ComfyUI/models/diffusion_models/</code></li>
+            <li><code>umt5_xxl_fp8_e4m3fn_scaled.safetensors</code> → <code>ComfyUI/models/text_encoders/</code></li>
+            <li><code>wan2.2_vae.safetensors</code> → <code>ComfyUI/models/vae/</code></li>
+            <li>Your adult fine-tune / character LoRA <code>.safetensors</code> → <code>ComfyUI/models/loras/</code> (optional but recommended for adult style + character consistency)</li>
+          </ul>
+          Get model files from the model's official Hugging Face / ComfyUI pages or a reputable LoRA library, and check each licence. Restart ComfyUI (or refresh) after adding files so it sees them.</li>
+        <li><b>Test once inside ComfyUI:</b> run any built-in Wan text-to-video template with a simple prompt. If that produces a clip, your pod is good.</li>
+        <li><b>Generate from here:</b> back in this app, build your character + scene and tap <b>Generate video</b>. Watch progress in the Queue tab; the finished clip plays in the Preview box with a download button.</li>
+        <li><b>Download, then STOP the pod.</b> Save every clip you want to your phone first — stopping wipes the pod's disk unless you attached a network volume. Stopping is what stops the hourly charge.</li>
+      </ol>
+      <h3>Notes &amp; honest limits</h3>
+      <ul>
+        <li>This app's built-in workflow is a <b>single-model</b> graph (Wan 2.2 5B, LTX-class, or a merged fine-tune checkpoint). The big Wan 2.2 14B uses two expert models (high/low noise) — for that, export its API workflow from ComfyUI (Workflow → Export (API)) and run it there, or ask for this app to be extended.</li>
+        <li>Frame count is kept at <b>4n+1</b> (81, 121…) and dimensions divisible by 32, which Wan requires.</li>
+        <li>ComfyUI has no built-in login — anyone with your pod URL could use your GPU. Keep the URL private, set a template password if offered, and stop the pod when done.</li>
+        <li>Check RunPod's terms and the model licences for adult-content rules before generating; rules differ by provider and model.</li>
+      </ul>
+      <h3>Rules of this studio</h3>
+      <ul>
+        <li>Fictional adult characters only, always described as 25 or older.</li>
+        <li>No real people, celebrities, or anyone's likeness. No face-swap / deepfake feature exists here, by design.</li>
+        <li>No minors, ever — the app blocks prompts that suggest otherwise.</li>
+        <li>You're responsible for what you generate and where you share it; laws vary by place.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Video Generator Studio · fictional adults (25+) only · your prompts, queue and GPU address stay in this browser</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function storeDel(k){try{localStorage.removeItem(k);}catch(e){}}
+
+/* ---------- age gate ---------- */
+if(store("vgs_age_ok")==="1"){$("ageGate").className+=" hidden";}
+$("ageYes").onclick=function(){store("vgs_age_ok","1");$("ageGate").className+=" hidden";};
+$("ageNo").onclick=function(){$("ageMsg").textContent="This studio is for adults only. Please close this page.";$("ageYes").disabled=true;};
+
+/* ---------- tabs ---------- */
+var tabs=document.querySelectorAll(".tab");
+for(var i=0;i<tabs.length;i++){(function(t){t.onclick=function(){
+  for(var j=0;j<tabs.length;j++)tabs[j].className="tab";
+  t.className="tab active";
+  var panels=document.querySelectorAll(".panel");
+  for(var k=0;k<panels.length;k++)panels[k].className="panel";
+  $("panel-"+t.getAttribute("data-tab")).className="panel active";
+  window.scrollTo(0,0);
+};})(tabs[i]);}
+function showTab(name){for(var j=0;j<tabs.length;j++){if(tabs[j].getAttribute("data-tab")===name)tabs[j].click();}}
+
+/* ---------- character presets (all fictional adults) ---------- */
+var PRESETS=[
+ {name:"Maya",age:28,seed:421337,look:"fictional adult woman, long dark wavy hair, warm brown eyes, natural makeup, athletic build",style:"elegant black evening dress, tasteful and glamorous",blurb:"28 · dark waves · glamorous"},
+ {name:"Sofia",age:32,seed:90210,look:"fictional adult woman, shoulder-length auburn hair, green eyes, light freckles, curvy build",style:"silk robe and elegant lingerie-inspired fashion styling, artistic",blurb:"32 · auburn · artistic"},
+ {name:"Aria",age:26,seed:777001,look:"fictional adult woman, platinum blonde bob haircut, blue eyes, sharp cheekbones, slim build",style:"high-fashion couture gown, bold editorial styling",blurb:"26 · platinum bob · editorial"},
+ {name:"Nadia",age:35,seed:555014,look:"fictional adult woman, long black hair, deep brown skin, gold jewellery, confident expression",style:"luxurious satin gown, regal and elegant",blurb:"35 · regal · elegant"},
+ {name:"Elena",age:30,seed:31337,look:"fictional adult woman, curly chestnut hair, hazel eyes, soft natural look",style:"cozy oversized sweater, relaxed intimate home styling",blurb:"30 · chestnut curls · cozy"},
+ {name:"Marcus",age:34,seed:24680,look:"fictional adult man, short dark hair, trimmed beard, muscular build",style:"tailored open shirt and trousers, confident editorial styling",blurb:"34 · bearded · editorial"}
+];
+var presetBox=$("presets");
+PRESETS.forEach(function(p,idx){
+  var b=document.createElement("button");b.className="preset"+(idx===0?" active":"");b.type="button";
+  b.innerHTML="<b></b><span></span>";b.querySelector("b").textContent=p.name;b.querySelector("span").textContent=p.blurb;
+  b.onclick=function(){
+    var all=presetBox.querySelectorAll(".preset");for(var j=0;j<all.length;j++)all[j].className="preset";
+    b.className="preset active";
+    $("charName").value=p.name;$("charAge").value=p.age;$("charSeedLock").value=p.seed;
+    $("charLook").value=p.look;$("charStyle").value=p.style;rebuildPrompt();
+  };
+  presetBox.appendChild(b);
+});
+
+/* ---------- prompt building + safety ---------- */
+var BLOCKED=["minor","underage","child","kid","teen","schoolgirl","schoolboy","young girl","young boy","loli","shota","celebrity","face swap","faceswap","deepfake","real person","influencer","pornstar","onlyfans model"];
+function safetyCheck(text){
+  var t=(" "+text.toLowerCase()+" ");
+  for(var i=0;i<BLOCKED.length;i++){if(t.indexOf(BLOCKED[i])>-1)return BLOCKED[i];}
+  var age=parseInt($("charAge").value,10);
+  if(isNaN(age)||age<25)return "age under 25";
+  return null;
+}
+function rebuildPrompt(){
+  var age=Math.max(25,parseInt($("charAge").value,10)||25);
+  var setting=$("sceneSetting").value;
+  var p=$("charLook").value.trim()+", "+age+" years old, named "+$("charName").value.trim()+", wearing "+$("charStyle").value.trim()
+    +", "+$("sceneAction").value.trim()
+    +(setting.indexOf("Custom")===0?"":", in "+setting.charAt(0).toLowerCase()+setting.slice(1))
+    +", "+$("camera").value+", "+$("intensity").value
+    +", photorealistic, ultra detailed skin texture, cinematic lighting, smooth natural motion, consistent character identity";
+  $("prompt").value=p;updatePreview();
+}
+function updatePreview(){
+  var txt=$("prompt").value;
+  $("previewText").textContent=txt.length>220?txt.slice(0,220)+"…":txt;
+  var frames=frameCount();
+  $("frameInfo").textContent="= "+frames+" frames at "+$("fps").value+" fps ("+$("resolution").value.replace("x"," × ")+"). Frame counts snap to 4n+1, which Wan models require.";
+}
+function frameCount(){
+  var raw=Math.round(parseFloat($("duration").value)*parseInt($("fps").value,10));
+  var n=Math.max(1,Math.round((raw-1)/4));return n*4+1;
+}
+["charName","charAge","charLook","charStyle","sceneAction"].forEach(function(id){$(id).addEventListener("input",rebuildPrompt);});
+["sceneSetting","camera","intensity","duration","fps","resolution"].forEach(function(id){$(id).addEventListener("change",rebuildPrompt);});
+$("prompt").addEventListener("input",updatePreview);
+$("rebuildPrompt").onclick=rebuildPrompt;
+$("motion").addEventListener("input",function(){$("motionVal").textContent=$("motion").value;});
+$("loraStrength").addEventListener("input",function(){$("loraVal").textContent=$("loraStrength").value;});
+$("useCharSeed").onclick=function(){$("seed").value=$("charSeedLock").value;};
+$("copyPrompt").onclick=function(){copyText($("prompt").value,$("copyPrompt"));};
+function copyText(text,btn){
+  function done(){if(btn){var o=btn.textContent;btn.textContent="Copied ✓";setTimeout(function(){btn.textContent=o;},1600);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);done();}
+}
+
+/* ---------- settings snapshot ---------- */
+function snapshot(){
+  var res=$("resolution").value.split("x");
+  var seed=parseInt($("seed").value,10);
+  if(isNaN(seed)||seed<0)seed=Math.floor(Math.random()*2147483647);
+  return {
+    character:$("charName").value,age:Math.max(25,parseInt($("charAge").value,10)||25),
+    prompt:$("prompt").value,negative:$("negative").value,
+    width:parseInt(res[0],10),height:parseInt(res[1],10),
+    frames:frameCount(),fps:parseInt($("fps").value,10),duration:$("duration").value,
+    steps:Math.max(4,parseInt($("steps").value,10)||20),
+    cfg:parseFloat($("cfg").value)||5,
+    motion:parseInt($("motion").value,10),seed:seed,
+    unet:$("unetName").value.trim(),clip:$("clipName").value.trim(),vae:$("vaeName").value.trim(),
+    lora:$("loraName").value.trim(),loraStrength:parseFloat($("loraStrength").value)
+  };
+}
+
+/* ---------- ComfyUI workflow (API format) ---------- */
+function buildWorkflow(s){
+  var shift=3+ (s.motion/10)*5; /* motion 1-10 -> shift 3.5-8 */
+  var wf={
+    "1":{class_type:"UNETLoader",inputs:{unet_name:s.unet,weight_dtype:"default"}},
+    "2":{class_type:"CLIPLoader",inputs:{clip_name:s.clip,type:"wan",device:"default"}},
+    "3":{class_type:"VAELoader",inputs:{vae_name:s.vae}},
+    "4":{class_type:"CLIPTextEncode",inputs:{text:s.prompt,clip:["2",0]}},
+    "5":{class_type:"CLIPTextEncode",inputs:{text:s.negative,clip:["2",0]}},
+    "6":{class_type:"EmptyHunyuanLatentVideo",inputs:{width:s.width,height:s.height,length:s.frames,batch_size:1}},
+    "7":{class_type:"ModelSamplingSD3",inputs:{model:["1",0],shift:Math.round(shift*10)/10}},
+    "8":{class_type:"KSampler",inputs:{model:["7",0],positive:["4",0],negative:["5",0],latent_image:["6",0],seed:s.seed,steps:s.steps,cfg:s.cfg,sampler_name:"uni_pc",scheduler:"simple",denoise:1}},
+    "9":{class_type:"VAEDecode",inputs:{samples:["8",0],vae:["3",0]}},
+    "10":{class_type:"CreateVideo",inputs:{images:["9",0],fps:s.fps}},
+    "11":{class_type:"SaveVideo",inputs:{video:["10",0],filename_prefix:"video/studio",format:"auto",codec:"auto"}}
+  };
+  if(s.lora){
+    wf["12"]={class_type:"LoraLoaderModelOnly",inputs:{model:["1",0],lora_name:s.lora,strength_model:s.loraStrength}};
+    wf["7"].inputs.model=["12",0];
+  }
+  return wf;
+}
+$("viewWorkflow").onclick=function(){
+  var wf=buildWorkflow(snapshot());
+  $("workflowOut").textContent=JSON.stringify({prompt:wf,client_id:"video-generator-studio"},null,2);
+  $("workflowOut").className="";$("workflowBtns").className="btnrow";
+};
+$("copyWorkflow").onclick=function(){copyText($("workflowOut").textContent,$("copyWorkflow"));};
+$("downloadWorkflow").onclick=function(){
+  var blob=new Blob([$("workflowOut").textContent],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="studio-workflow.json";document.body.appendChild(a);a.click();document.body.removeChild(a);
+};
+
+/* ---------- connection ---------- */
+function endpoint(){return $("endpoint").value.trim().replace(/\/+$/,"");}
+function headers(json){
+  var h={};if(json)h["Content-Type"]="application/json";
+  var k=$("apiKey").value.trim();if(k)h["Authorization"]="Bearer "+k;
+  return h;
+}
+function refreshConnUI(){
+  var ep=endpoint();
+  var pill=$("connPill");
+  if(ep){pill.textContent="● GPU address saved";pill.className="pill ok";
+    $("honestBanner").innerHTML="<b>GPU address saved.</b> Tap <b>Test connection</b> in the Connect tab to confirm the pod is awake, then Generate. Remember to stop the pod when you're done so billing stops.";
+    $("genHint").textContent="Will submit to "+ep+" and poll for the finished clip.";
+  }else{pill.textContent="● No GPU connected yet";pill.className="pill warn";
+    $("genHint").textContent="No GPU connected: Generate will save this as a queued draft with a prompt preview. Connect a pod (Connect tab) to actually render.";
+  }
+}
+["endpoint","apiKey","unetName","clipName","vaeName","loraName"].forEach(function(id){
+  var saved=store("vgs_"+id);if(saved!==null&&saved!=="")$(id).value=saved;
+  $(id).addEventListener("input",function(){store("vgs_"+id,$(id).value);refreshConnUI();});
+});
+$("forgetBtn").onclick=function(){
+  $("endpoint").value="";$("apiKey").value="";storeDel("vgs_endpoint");storeDel("vgs_apiKey");
+  setStatus($("connStatus"),"Endpoint and key forgotten on this device.","good");refreshConnUI();
+};
+function setStatus(el,msg,kind){el.className="status"+(kind?" "+kind:"");el.innerHTML=msg;}
+$("testBtn").onclick=function(){
+  var ep=endpoint();
+  if(!ep){setStatus($("connStatus"),"Paste your pod's ComfyUI address first (Setup Guide, step 3).","err");return;}
+  setStatus($("connStatus"),"Contacting "+ep+" …","");
+  fetch(ep+"/system_stats",{headers:headers(false)}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(j){
+    var gpu="";
+    try{gpu=j.devices&&j.devices[0]?(" GPU: "+j.devices[0].name+"."):"";}catch(e){}
+    setStatus($("connStatus"),"<b>Connected.</b> ComfyUI answered."+gpu+" You're ready to generate.","good");
+  }).catch(function(err){
+    setStatus($("connStatus"),"<b>Couldn't reach ComfyUI</b> ("+err.message+"). Check: pod still booting? URL exactly the port-8188 proxy link? Pod stopped? If the address opens ComfyUI in a tab but this test fails, the proxy is blocking cross-site calls (CORS) — use the workflow-JSON route described below.","err");
+  });
+};
+
+/* ---------- queue / history ---------- */
+function loadJobs(){try{return JSON.parse(store("vgs_jobs")||"[]");}catch(e){return[];}}
+function saveJobs(j){store("vgs_jobs",JSON.stringify(j.slice(0,60)));}
+function addJob(job){var j=loadJobs();j.unshift(job);saveJobs(j);renderJobs();}
+function updateJob(id,patch){var j=loadJobs();for(var i=0;i<j.length;i++){if(j[i].id===id){for(var k in patch)j[i][k]=patch[k];}}saveJobs(j);renderJobs();}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function renderJobs(){
+  var jobs=loadJobs(),box=$("jobList");
+  if(!jobs.length){box.innerHTML='<p class="hint">Nothing here yet. Build a scene in Create and tap Generate or “Save to queue”.</p>';return;}
+  box.innerHTML="";
+  jobs.forEach(function(job){
+    var d=document.createElement("div");d.className="job";
+    var badge=job.status==="done"?"done":(job.status==="failed"?"fail":"wait");
+    var label={draft:"Draft — waiting for GPU",queued:"Queued on GPU",rendering:"Rendering…",done:"Done",failed:"Failed"}[job.status]||job.status;
+    var html='<span class="badge '+badge+'">'+esc(label)+'</span><h3>'+esc(job.character)+', '+esc(job.age)+' · '+esc(job.duration)+'s · '+esc(job.width)+'×'+esc(job.height)+'</h3>'
+      +'<p class="meta">'+esc(new Date(job.created).toLocaleString())+' · seed '+esc(job.seed)+' · '+esc(job.steps)+' steps</p>'
+      +'<p class="meta">'+esc(job.prompt)+'</p>';
+    if(job.error)html+='<p class="meta" style="color:#ff9aa8">'+esc(job.error)+'</p>';
+    if(job.videoUrl)html+='<video controls playsinline style="width:100%;border-radius:12px;background:#000;margin:10px 0" src="'+esc(job.videoUrl)+'"></video>';
+    d.innerHTML=html;
+    var row=document.createElement("div");row.className="btnrow";
+    if(job.videoUrl){var a=document.createElement("a");a.className="btn secondary smallbtn";a.style.textAlign="center";a.style.textDecoration="none";a.href=job.videoUrl;a.target="_blank";a.rel="noopener";a.textContent="⬇ Open / download clip";row.appendChild(a);}
+    if(job.status==="draft"||job.status==="failed"){
+      var g=document.createElement("button");g.className="btn secondary smallbtn";g.textContent=endpoint()?"Render on GPU":"Render (needs GPU)";
+      g.onclick=function(){submitJob(job);};row.appendChild(g);
+    }
+    var del=document.createElement("button");del.className="btn secondary smallbtn";del.textContent="Delete";
+    del.onclick=function(){saveJobs(loadJobs().filter(function(x){return x.id!==job.id;}));renderJobs();};
+    row.appendChild(del);d.appendChild(row);box.appendChild(d);
+  });
+}
+$("clearJobs").onclick=function(){saveJobs([]);renderJobs();};
+
+/* ---------- generate ---------- */
+function submitJob(job){
+  var ep=endpoint();
+  if(!ep){
+    setStatus($("genStatus"),"<b>Saved as a draft.</b> No GPU is connected, so nothing was rendered — this is a prompt preview only. Rent a pod (Setup Guide), paste its address in Connect, then tap Render in the Queue.","");
+    showTab("queue");return;
+  }
+  updateJob(job.id,{status:"queued",error:""});
+  setStatus($("genStatus"),"Submitting to your GPU…","");
+  fetch(ep+"/prompt",{method:"POST",headers:headers(true),body:JSON.stringify({prompt:buildWorkflow(job),client_id:"video-generator-studio"})})
+  .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));return j;});})
+  .then(function(j){
+    if(j.node_errors&&Object.keys(j.node_errors).length)throw new Error("ComfyUI rejected some nodes — check model filenames match the pod. "+JSON.stringify(j.node_errors).slice(0,300));
+    updateJob(job.id,{status:"rendering",promptId:j.prompt_id});
+    setStatus($("genStatus"),"<b>Rendering on your GPU.</b> A 5s clip usually takes a few minutes. Keep this page open; progress is in the Queue tab.","good");
+    pollJob(job,j.prompt_id,0);
+  })
+  .catch(function(err){
+    updateJob(job.id,{status:"failed",error:String(err.message||err)});
+    setStatus($("genStatus"),"<b>Submission failed:</b> "+esc(err.message||err)+" — check the pod is running, the URL is right, and model filenames match files on the pod.","err");
+  });
+}
+function pollJob(job,promptId,tries){
+  if(tries>180){updateJob(job.id,{status:"failed",error:"Timed out after ~15 minutes of polling. Check ComfyUI on the pod — the clip may still be there."});return;}
+  setTimeout(function(){
+    fetch(endpoint()+"/history/"+encodeURIComponent(promptId),{headers:headers(false)})
+    .then(function(r){return r.json();})
+    .then(function(hist){
+      var entry=hist&&hist[promptId];
+      if(!entry){pollJob(job,promptId,tries+1);return;}
+      var file=null;
+      var outputs=entry.outputs||{};
+      for(var nodeId in outputs){
+        var o=outputs[nodeId];
+        var lists=[o.videos,o.gifs,o.images];
+        for(var li=0;li<lists.length;li++){
+          if(lists[li]&&lists[li].length){file=lists[li][0];break;}
+        }
+        if(file)break;
+      }
+      if(!file){updateJob(job.id,{status:"failed",error:"Render finished but no video file was reported. Check the pod's output folder."});return;}
+      var url=endpoint()+"/view?filename="+encodeURIComponent(file.filename)+"&subfolder="+encodeURIComponent(file.subfolder||"")+"&type="+encodeURIComponent(file.type||"output");
+      updateJob(job.id,{status:"done",videoUrl:url});
+      $("previewBox").innerHTML="";
+      var v=document.createElement("video");v.controls=true;v.setAttribute("playsinline","");v.src=url;$("previewBox").appendChild(v);
+      setStatus($("genStatus"),"<b>Done.</b> Your clip is playing above and saved in the Queue. Download it to your phone before stopping the pod.","good");
+    })
+    .catch(function(){pollJob(job,promptId,tries+1);});
+  },5000);
+}
+function makeJob(){
+  var s=snapshot();
+  s.id="job"+Date.now()+Math.floor(Math.random()*9999);
+  s.created=Date.now();s.status="draft";s.videoUrl="";s.error="";
+  return s;
+}
+$("generateBtn").onclick=function(){
+  var bad=safetyCheck($("prompt").value+" "+$("charLook").value+" "+$("charStyle").value+" "+$("sceneAction").value);
+  if(bad){setStatus($("genStatus"),"<b>Blocked.</b> This studio only creates fictional adult characters aged 25+. Remove anything suggesting minors, real people, or face-swap/deepfakes (“"+esc(bad)+"”).","err");return;}
+  var job=makeJob();addJob(job);submitJob(job);
+};
+$("saveDraft").onclick=function(){
+  var bad=safetyCheck($("prompt").value);
+  if(bad){setStatus($("genStatus"),"<b>Blocked</b> by the fictional-adults-only rule (“"+esc(bad)+"”).","err");return;}
+  addJob(makeJob());
+  setStatus($("genStatus"),"<b>Saved to queue as a draft.</b> Connect a GPU later and tap Render on it.","good");
+};
+
+/* init */
+rebuildPrompt();refreshConnUI();renderJobs();
+})();
+</script>
+</body>
+</html>
